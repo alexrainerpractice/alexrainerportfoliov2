@@ -1,5 +1,10 @@
 require('dotenv').config();
 const fs = require('fs');
+const crypto = require('crypto');
+
+// Short hash of a file's contents, used as ?v= tag so caches (Cloudflare, browsers)
+// fetch the new file as soon as it changes, and keep caching it while it doesn't.
+const fileVersion = (file) => crypto.createHash('md5').update(fs.readFileSync(file)).digest('hex').slice(0, 8);
 
 
 const ARENA_PAT = process.env.ARENA_PAT;
@@ -290,6 +295,10 @@ ${carouselImagesHTML}
 
         template = template.replace(/\{\{BUILD_YEAR\}\}/g, buildYear);
         template = template.replace('{{BUILD_MONTH}}', buildMonth);
+
+        template = template.replace('{{RESET_CSS_VERSION}}', fileVersion('reset.css'));
+        template = template.replace('{{STYLE_CSS_VERSION}}', fileVersion('style.css'));
+        template = template.replace('{{SCRIPT_JS_VERSION}}', fileVersion('script.js'));
 
         fs.writeFileSync('index.html', template);
         console.log('Build complete! index.html generated successfully.');
