@@ -1554,3 +1554,14 @@ a.credit-name:focus,
     --base-w: 80%;
   }
 }
+
+/* Blinking colon in the live clock (About section) */
+.time-colon {
+  animation: time-colon-blink 1.75s steps(1, end) infinite;
+}
+
+@keyframes time-colon-blink {
+  50% {
+    visibility: hidden;
+  }
+}

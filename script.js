@@ -24,16 +24,23 @@ document.addEventListener('DOMContentLoaded', () => {
         body.classList.toggle('about-open', !!anyVisible);
     }
 
+    // Live clock in The Hague time, with a blinking colon (blink is done in CSS)
+    const timeEl = document.getElementById('dynamic-time');
+    let lastTimeStr = '';
     function updateDate() {
-        const timeEl = document.getElementById('dynamic-time');
-        if (timeEl) {
-            const now = new Date();
-            const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-            timeEl.textContent = timeStr;
+        if (!timeEl) return;
+        const [hours, minutes] = new Date()
+            .toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' })
+            .split(':');
+        const timeStr = `${hours}:${minutes}`;
+        // Only rewrite when the minute changes, so the colon's blink animation isn't restarted
+        if (timeStr !== lastTimeStr) {
+            timeEl.innerHTML = `${hours}<span class="time-colon">:</span>${minutes}`;
+            lastTimeStr = timeStr;
         }
     }
     updateDate();
-    setInterval(updateDate, 60000);
+    setInterval(updateDate, 1000); // check every second, so the minute flips on time
 
     const toggleEditorial = document.getElementById('toggle-editorial');
     const togglePhotography = document.getElementById('toggle-photography');
